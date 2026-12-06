@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Administration – Alika, Maison de thé</title>
+<style>
+:root{--navy:#1b3f2e;--sky:#8f5446;--soft:#f3f6f3;--line:#dde7df;--ink:#17261d;--muted:#5a6b60}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;background:var(--soft);color:var(--ink)}
+header{background:var(--navy);color:#fff;padding:16px 20px;position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header h1{font-size:1.15rem;margin:0}
+main{max-width:860px;margin:0 auto;padding:20px}
+.note{background:#fff;border-left:5px solid var(--sky);border-radius:8px;padding:14px 18px;margin-bottom:20px;font-size:.93rem}
+.note ol{margin:6px 0 0;padding-left:20px}
+section{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:20px}
+h2{margin:0 0 14px;font-size:1.15rem;color:var(--navy)}
+label{display:block;font-weight:600;font-size:.86rem;margin:12px 0 4px}
+input,textarea{width:100%;font:inherit;border:1.5px solid var(--line);border-radius:8px;padding:9px 11px;color:var(--ink);background:#fff}
+textarea{min-height:70px;resize:vertical}
+input[type=checkbox]{width:auto;margin-right:6px}
+fieldset{border:1px solid var(--line);border-radius:10px;margin:0 0 14px;padding:4px 14px 14px}
+legend{font-weight:700;color:var(--navy);padding:0 6px}
+button{font:600 .92rem system-ui,sans-serif;border:0;border-radius:8px;padding:10px 16px;cursor:pointer}
+.main{background:var(--sky);color:#fff}
+.add{background:var(--navy);color:#fff}
+.del{background:#fff;color:#b3261e;border:1.5px solid #e4b5b2;margin-top:10px}
+input:focus,textarea:focus,button:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.prev{max-width:150px;max-height:110px;border-radius:8px;display:block;margin:8px 0;border:1px solid var(--line)}.hint{font-size:.8rem;color:var(--muted);font-weight:400}.ban{background:#fff7e6;border:1px solid #f0d49a;border-radius:10px;padding:12px 16px;margin-bottom:20px}.ban button{margin:8px 8px 0 0}.mini{background:#fff;color:var(--navy);border:1.5px solid var(--line);margin-top:6px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Alika – Maison de thé · Administration</h1>
+  <span class="hint" id="st" style="color:#cfe0d4"></span><button class="main" id="dl" type="button">Télécharger content.js</button>
+</header>
+<main>
+  <div class="note"><b>Comment ça marche</b>
+    <ol>
+      <li>Modifiez les produits, les prix, les villes, les textes et les articles ci-dessous. Pour ajouter une photo, appuyez sur « Choisir un fichier » : prenez-la avec votre téléphone ou choisissez-en une dans votre galerie. Elle est réduite automatiquement.</li>
+      <li>Cliquez sur « Télécharger content.js ».</li>
+      <li>Remplacez le fichier <code>content.js</code> de votre site (dans GitHub, « Add file » puis « Upload files »).</li>
+    </ol>
+    Cette page ne change pas le site toute seule : seul le fichier que vous envoyez sur GitHub est publié. Vos modifications ne sont donc visibles par personne avant cela.
+  </div>
+  <div id="app"></div>
+</main>
+<script src="content.js"></script>
+<script>
+var C = CONTENT, app = document.getElementById("app");
+var SCHEMA = {
+  categories:   {titre:"Catégories", nom:"nom", champs:[["nom","Nom (identique à la catégorie choisie dans les produits)"],["emoji","Emoji"]], vide:{nom:"",emoji:"🌿"}},
+  produits:     {titre:"Produits", nom:"nom", champs:[["nom","Nom"],["cat","Catégorie"],["prix","Prix en FCFA","num"],["desc","Description","area"],["conseils","Conseils d’utilisation","area"],["ingredients","Ingrédients (laisser vide pour ne pas afficher)","area"],["image","Photo du produit","img"],["dispo","Disponible (décocher pour désactiver le produit)","chk"]], vide:{nom:"",cat:"",prix:0,desc:"",conseils:"",ingredients:"",image:"",dispo:true}},
+  packs:        {titre:"Packs", nom:"nom", champs:[["nom","Nom"],["desc","Description","area"],["prix","Prix en FCFA","num"]], vide:{nom:"",desc:"",prix:0}},
+  villes:       {titre:"Villes et frais de livraison", nom:"nom", champs:[["nom","Ville"],["frais","Frais de livraison en FCFA","num"]], vide:{nom:"",frais:0}},
+  faq:          {titre:"Questions fréquentes", nom:"q", champs:[["q","Question"],["r","Réponse","area"]], vide:{q:"",r:""}},
+  blog:         {titre:"Articles du blog", nom:"titre", champs:[["titre","Titre"],["date","Date (AAAA-MM-JJ)"],["resume","Résumé","area"],["texte","Article","area"]], vide:{titre:"",date:new Date().toISOString().slice(0,10),resume:"",texte:""}},
+  galerie:      {titre:"Galerie photos", nom:"titre", champs:[["titre","Titre"],["image","Photo","img"]], vide:{titre:"",image:""}}
+};
+var LIB={"marque":"Nom de la boutique","hero.titre":"Accueil : titre","hero.sous":"Accueil : texte sous le titre","categories.titre":"Titre : catégories","produits.titre":"Titre : produits","packs.titre":"Titre : packs","tarifs.titre":"Titre : tarifs","pourquoi.titre":"Titre : pourquoi nous choisir","comment.titre":"Titre : comment commander","blog.titre":"Titre : blog","faq.titre":"Titre : questions fréquentes","contact.titre":"Titre : contact","contact.texte":"Contact : texte","avertissement":"Avertissement (bas de page)","confidentialite":"Politique de confidentialité","conditions":"Conditions générales"};
+var DRAFT="alika_brouillon_v1",tm;
+function taille(){var k=Math.round(JSON.stringify(C).length/1024),s=document.getElementById("st");s.textContent="Fichier : "+k+" Ko"+(k>1500?" (lourd : utilisez moins de photos)":"");}
+function brouillon(){clearTimeout(tm);tm=setTimeout(function(){taille();try{localStorage.setItem(DRAFT,JSON.stringify(C));}catch(e){}},400);}
+function reduire(file,cb){var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){var m=900,k=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);var u=c.toDataURL("image/webp",.8);if(u.indexOf("data:image/webp")!==0)u=c.toDataURL("image/jpeg",.82);cb(u);};im.onerror=function(){alert("Cette photo n’a pas pu être lue. Choisissez une image JPG, PNG ou WebP.");};im.src=r.result;};r.readAsDataURL(file);}
+function champ(obj,cle,lib,type){
+  if(type==="img"){var w=document.createElement("div"),l0=document.createElement("label"),pv=document.createElement("img"),f=document.createElement("input"),t=document.createElement("input"),rm=document.createElement("button");
+    l0.textContent=lib;pv.className="prev";pv.alt="";pv.hidden=!obj[cle];if(obj[cle])pv.src=obj[cle];
+    f.type="file";f.accept="image/*";f.setAttribute("aria-label",lib+" : choisir un fichier");
+    var isD=function(){return String(obj[cle]||"").indexOf("data:")===0;};
+    t.placeholder="Photo ajoutée depuis votre appareil, ou collez ici un lien";t.value=isD()?"":(obj[cle]||"");
+    f.addEventListener("change",function(){if(f.files[0])reduire(f.files[0],function(u){obj[cle]=u;pv.src=u;pv.hidden=false;t.value="";brouillon();});});
+    t.addEventListener("input",function(){obj[cle]=t.value;pv.hidden=!t.value;if(t.value)pv.src=t.value;});
+    rm.type="button";rm.className="mini";rm.textContent="Retirer la photo";rm.addEventListener("click",function(){obj[cle]="";pv.hidden=true;t.value="";f.value="";brouillon();});
+    w.appendChild(l0);w.appendChild(pv);w.appendChild(f);w.appendChild(t);w.appendChild(rm);return w;}
+  var l=document.createElement("label"),i;
+  if(type==="chk"){i=document.createElement("input");i.type="checkbox";i.checked=!!obj[cle];i.addEventListener("change",function(){obj[cle]=i.checked;});l.appendChild(i);l.appendChild(document.createTextNode(lib));return l;}
+  l.textContent=lib;
+  i=document.createElement(type==="area"?"textarea":"input");
+  if(type==="num"){i.type="number";i.min="0";}
+  i.value=obj[cle]==null?"":obj[cle];
+  i.addEventListener("input",function(){obj[cle]=type==="num"?(Number(i.value)||0):i.value;});
+  l.appendChild(i);return l;
+}
+function bloc(titre){var s=document.createElement("section"),h=document.createElement("h2");h.textContent=titre;s.appendChild(h);app.appendChild(s);return s;}
+function dessiner(){
+  app.textContent="";
+  var s=bloc("Général");
+  s.appendChild(champ(C,"numero","Numéro WhatsApp (format international, sans + ni espaces, ex. 22962182218)"));
+  s=bloc("Réseaux sociaux et contact (laisser vide pour ne pas afficher)");
+  [["facebook","Lien Facebook"],["instagram","Lien Instagram"],["tiktok","Lien TikTok"],["telephone","Téléphone (ex. +216 20 000 000)"],["maps","Lien Google Maps de la boutique"]].forEach(function(x){s.appendChild(champ(C.liens,x[0],x[1]));});
+  s=bloc("Textes du site");
+  Object.keys(C.textes).forEach(function(k){s.appendChild(champ(C.textes,k,LIB[k]||k,"area"));});
+  Object.keys(SCHEMA).forEach(function(cle){
+    var sc=SCHEMA[cle],sec=bloc(sc.titre);
+    C[cle].forEach(function(it,idx){
+      var f=document.createElement("fieldset"),lg=document.createElement("legend");
+      lg.textContent=it[sc.nom]||"Nouvel élément";f.appendChild(lg);
+      sc.champs.forEach(function(c){f.appendChild(champ(it,c[0],c[1],c[2]));});
+      var d=document.createElement("button");d.type="button";d.className="del";d.textContent="Supprimer";
+      d.addEventListener("click",function(){if(confirm("Supprimer cet élément ?")){C[cle].splice(idx,1);dessiner();}});
+      f.appendChild(d);sec.appendChild(f);
+    });
+    var a=document.createElement("button");a.type="button";a.className="add";a.textContent="Ajouter";
+    a.addEventListener("click",function(){C[cle].push(JSON.parse(JSON.stringify(sc.vide)));dessiner();});
+    sec.appendChild(a);
+  });
+}
+var sv=null;try{sv=localStorage.getItem(DRAFT);}catch(e){}
+if(sv&&sv!==JSON.stringify(C)){var ban=document.createElement("div");ban.className="ban";ban.innerHTML="<b>Vous avez des modifications non publiées sur cet appareil.</b><br>";
+  var b1=document.createElement("button"),b2=document.createElement("button");b1.type=b2.type="button";b1.className="main";b1.textContent="Reprendre mon brouillon";b2.className="del";b2.textContent="Repartir du site publié";
+  b1.onclick=function(){try{C=JSON.parse(sv);}catch(e){}ban.remove();dessiner();taille();};b2.onclick=function(){try{localStorage.removeItem(DRAFT);}catch(e){}ban.remove();};ban.appendChild(b1);ban.appendChild(b2);app.parentNode.insertBefore(ban,app);}
+document.addEventListener("input",brouillon);document.addEventListener("change",brouillon);
+dessiner();taille();
+document.getElementById("dl").addEventListener("click",function(){
+  var txt="/* Contenu du site Alika – Maison de thé. Modifiez-le avec admin.html puis remplacez ce fichier. */\nwindow.CONTENT = "+JSON.stringify(C,null,2)+";\n";
+  var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:"text/javascript"}));a.download="content.js";a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);},1000);
+});
+</script>
+</body>
+</html>
