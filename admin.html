@@ -48,18 +48,20 @@ input:focus,textarea:focus,button:focus-visible{outline:3px solid var(--sky);out
 </main>
 <script src="content.js"></script>
 <script>
-var C = CONTENT, app = document.getElementById("app");
+var C = CONTENT; C.liens=C.liens||{}; var app = document.getElementById("app");
 var SCHEMA = {
   categories:   {titre:"Catégories", nom:"nom", champs:[["nom","Nom (identique à la catégorie choisie dans les produits)"],["emoji","Emoji"]], vide:{nom:"",emoji:"🌿"}},
-  produits:     {titre:"Produits", nom:"nom", champs:[["nom","Nom"],["cat","Catégorie"],["prix","Prix en FCFA","num"],["desc","Description","area"],["conseils","Conseils d’utilisation","area"],["ingredients","Ingrédients (laisser vide pour ne pas afficher)","area"],["image","Photo du produit","img"],["dispo","Disponible (décocher pour désactiver le produit)","chk"]], vide:{nom:"",cat:"",prix:0,desc:"",conseils:"",ingredients:"",image:"",dispo:true}},
-  packs:        {titre:"Packs", nom:"nom", champs:[["nom","Nom"],["desc","Description","area"],["prix","Prix en FCFA","num"]], vide:{nom:"",desc:"",prix:0}},
+  collections:  {titre:"Collections (Thé Vert, Thé Noir…)", nom:"nom", champs:[["nom","Nom (identique à la collection choisie dans les produits)"],["desc","Courte phrase","area"],["image","Photo de la collection","img"],["prep","Préparation (ex. 80 °C · 3 minutes)"],["bienfaits","Bienfaits (texte prudent)","area"]], vide:{nom:"",desc:"",image:"",prep:"",bienfaits:""}},
+  produits:     {titre:"Produits", nom:"nom", champs:[["nom","Nom"],["collection","Collection (Thé Vert, Thé Noir, Thé Blanc, Matcha, Infusions ou Rooibos)"],["cat","Catégorie (Minceur, Digestion…)"],["origine","Origine (ex. Japon, laisser vide si inconnue)"],["prix","Prix en FCFA","num"],["note","Note sur 5 (0 pour ne pas afficher)","num"],["pop","Popularité (plus grand = plus haut dans la liste)","num"],["nouveau","Afficher « Nouveau »","chk"],["desc","Description","area"],["conseils","Conseils de préparation","area"],["ingredients","Ingrédients (laisser vide pour ne pas afficher)","area"],["bienfaits","Bienfaits (laisser vide pour utiliser ceux de la collection)","area"],["image","Photo principale","img"],["image2","Photo 2 (facultatif)","img"],["image3","Photo 3 (facultatif)","img"],["dispo","Disponible (décocher pour désactiver le produit)","chk"]], vide:{nom:"",collection:"",cat:"",origine:"",prix:0,note:0,pop:50,nouveau:false,desc:"",conseils:"",ingredients:"",bienfaits:"",image:"",image2:"",image3:"",dispo:true}},
+  packs:        {titre:"Packs", nom:"nom", champs:[["nom","Nom"],["desc","Description","area"],["prix","Prix en FCFA","num"],["image","Photo (facultatif)","img"]], vide:{nom:"",desc:"",prix:0,image:""}},
   villes:       {titre:"Villes et frais de livraison", nom:"nom", champs:[["nom","Ville"],["frais","Frais de livraison en FCFA","num"]], vide:{nom:"",frais:0}},
+  avis:         {titre:"Avis clients (remplacez les exemples par de vrais avis)", nom:"nom", champs:[["nom","Prénom"],["ville","Ville"],["note","Note sur 5","num"],["texte","Avis","area"],["image","Photo (facultatif, avec l’accord du client)","img"]], vide:{nom:"",ville:"",note:5,texte:"",image:""}},
   faq:          {titre:"Questions fréquentes", nom:"q", champs:[["q","Question"],["r","Réponse","area"]], vide:{q:"",r:""}},
   blog:         {titre:"Articles du blog", nom:"titre", champs:[["titre","Titre"],["date","Date (AAAA-MM-JJ)"],["resume","Résumé","area"],["texte","Article","area"]], vide:{titre:"",date:new Date().toISOString().slice(0,10),resume:"",texte:""}},
   galerie:      {titre:"Galerie photos", nom:"titre", champs:[["titre","Titre"],["image","Photo","img"]], vide:{titre:"",image:""}}
 };
-var LIB={"marque":"Nom de la boutique","hero.titre":"Accueil : titre","hero.sous":"Accueil : texte sous le titre","categories.titre":"Titre : catégories","produits.titre":"Titre : produits","packs.titre":"Titre : packs","tarifs.titre":"Titre : tarifs","pourquoi.titre":"Titre : pourquoi nous choisir","comment.titre":"Titre : comment commander","blog.titre":"Titre : blog","faq.titre":"Titre : questions fréquentes","contact.titre":"Titre : contact","contact.texte":"Contact : texte","avertissement":"Avertissement (bas de page)","confidentialite":"Politique de confidentialité","conditions":"Conditions générales"};
-var DRAFT="alika_brouillon_v1",tm;
+var LIB={"collections.titre":"Titre : collections","collections.sous":"Collections : texte sous le titre","boutique.titre":"Titre : boutique","boutique.sous":"Boutique : texte sous le titre","bienfaits.titre":"Titre : bienfaits","bienfaits.sous":"Bienfaits : texte sous le titre","histoire.titre":"Titre : notre histoire","histoire.texte":"Notre histoire : texte (sauter une ligne entre deux paragraphes)","avis.titre":"Titre : avis clients","newsletter.texte":"Pied de page : texte","marque":"Nom de la boutique","hero.titre":"Accueil : titre","hero.sous":"Accueil : texte sous le titre","categories.titre":"Titre : catégories","produits.titre":"Titre : produits","packs.titre":"Titre : packs","tarifs.titre":"Titre : tarifs","pourquoi.titre":"Titre : pourquoi nous choisir","comment.titre":"Titre : comment commander","blog.titre":"Titre : blog","faq.titre":"Titre : questions fréquentes","contact.titre":"Titre : contact","contact.texte":"Contact : texte","avertissement":"Avertissement (bas de page)","confidentialite":"Politique de confidentialité","conditions":"Conditions générales"};
+var DRAFT="alika_brouillon_v2",tm;
 function taille(){var k=Math.round(JSON.stringify(C).length/1024),s=document.getElementById("st");s.textContent="Fichier : "+k+" Ko"+(k>1500?" (lourd : utilisez moins de photos)":"");}
 function brouillon(){clearTimeout(tm);tm=setTimeout(function(){taille();try{localStorage.setItem(DRAFT,JSON.stringify(C));}catch(e){}},400);}
 function reduire(file,cb){var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){var m=900,k=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);var u=c.toDataURL("image/webp",.8);if(u.indexOf("data:image/webp")!==0)u=c.toDataURL("image/jpeg",.82);cb(u);};im.onerror=function(){alert("Cette photo n’a pas pu être lue. Choisissez une image JPG, PNG ou WebP.");};im.src=r.result;};r.readAsDataURL(file);}
@@ -77,7 +79,7 @@ function champ(obj,cle,lib,type){
   if(type==="chk"){i=document.createElement("input");i.type="checkbox";i.checked=!!obj[cle];i.addEventListener("change",function(){obj[cle]=i.checked;});l.appendChild(i);l.appendChild(document.createTextNode(lib));return l;}
   l.textContent=lib;
   i=document.createElement(type==="area"?"textarea":"input");
-  if(type==="num"){i.type="number";i.min="0";}
+  if(type==="num"){i.type="number";i.min="0";i.step="any";}
   i.value=obj[cle]==null?"":obj[cle];
   i.addEventListener("input",function(){obj[cle]=type==="num"?(Number(i.value)||0):i.value;});
   l.appendChild(i);return l;
@@ -92,7 +94,7 @@ function dessiner(){
   s=bloc("Textes du site");
   Object.keys(C.textes).forEach(function(k){s.appendChild(champ(C.textes,k,LIB[k]||k,"area"));});
   Object.keys(SCHEMA).forEach(function(cle){
-    var sc=SCHEMA[cle],sec=bloc(sc.titre);
+    var sc=SCHEMA[cle],sec=bloc(sc.titre);C[cle]=C[cle]||[];
     C[cle].forEach(function(it,idx){
       var f=document.createElement("fieldset"),lg=document.createElement("legend");
       lg.textContent=it[sc.nom]||"Nouvel élément";f.appendChild(lg);
