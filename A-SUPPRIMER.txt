@@ -1,0 +1,14 @@
+Fichiers à SUPPRIMER de votre dépôt GitHub (anciens ou remplacés) :
+
+livraison.html
+app.73be8137.js
+styles.52315780.css
+catalog.013b0eb6.json
+app.fea74857.js
+styles.9094a226.css
+catalog.b338acd0.json
+content.js
+admin.html
+img
+security.txt
+.nojekyll
