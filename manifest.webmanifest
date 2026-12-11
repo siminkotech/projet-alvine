@@ -1,0 +1,23 @@
+{
+  "name": "Alika – Maison de thé",
+  "short_name": "Alika",
+  "lang": "fr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#F8F5EE",
+  "theme_color": "#0A2D1C",
+  "icons": [
+    {
+      "src": "apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "logo.png",
+      "sizes": "700x329",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
