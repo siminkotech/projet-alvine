@@ -1,4 +1,4 @@
 Contact: https://wa.me/22962182218
 Expires: 2027-12-31T23:59:59.000Z
 Preferred-Languages: fr
-Canonical: https://alika-the.com/security.txt
+Canonical: https://alika-the.com/.well-known/security.txt

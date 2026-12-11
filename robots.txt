@@ -1,8 +1,8 @@
 User-agent: *
 Allow: /
-Disallow: /mon-espace.html
-Disallow: /suivi-commande.html
-Disallow: /comparateur.html
-Disallow: /boutique.html?*
+Disallow: /mon-espace
+Disallow: /suivi-commande
+Disallow: /comparateur
+Disallow: /boutique?*
 
 Sitemap: https://alika-the.com/sitemap.xml
