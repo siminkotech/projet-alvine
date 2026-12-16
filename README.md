@@ -1,4 +1,4 @@
-# Alika – Maison de thé
+# Alika – Maison de thé (Cotonou, Bénin)
 
 Site statique prêt pour **Cloudflare Pages** (aucune étape de build).
 
